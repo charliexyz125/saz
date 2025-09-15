@@ -10,7 +10,7 @@ import {
 import { db } from "@/lib/firebase";
 import type { Student } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Check, X, User as UserIcon } from "lucide-react";
+import { Loader2, Check, X, User as UserIcon, Search } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -57,6 +58,7 @@ export default function DashboardPage() {
   const { toast } = useToast();
   const [students, setStudents] = useState<Student[]>([]);
   const [selectedSection, setSelectedSection] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [isDbInitialized, setIsDbInitialized] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -94,9 +96,21 @@ export default function DashboardPage() {
   };
 
   const filteredStudents = useMemo(() => {
-    if (selectedSection === "all") return students;
-    return students.filter((s) => s.section === selectedSection);
-  }, [students, selectedSection]);
+    let filtered = students;
+
+    if (selectedSection !== "all") {
+      filtered = filtered.filter((s) => s.section === selectedSection);
+    }
+
+    if (searchQuery) {
+        filtered = filtered.filter(s => 
+            s.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+            s.roll.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+    }
+
+    return filtered;
+  }, [students, selectedSection, searchQuery]);
 
   const stats = useMemo(() => {
     const total = filteredStudents.length;
@@ -161,6 +175,15 @@ export default function DashboardPage() {
           <CardHeader className="flex flex-col md:flex-row items-center gap-4">
              <h2 className="text-xl font-semibold flex-1">Student List</h2>
              <div className="flex items-center gap-4">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Find student..."
+                    className="pl-9"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                </div>
                 <Select value={selectedSection} onValueChange={setSelectedSection}>
                   <SelectTrigger className="w-full md:w-[180px]">
                     <SelectValue placeholder="Select Section" />
