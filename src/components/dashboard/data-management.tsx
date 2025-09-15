@@ -16,10 +16,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { db, storage } from "@/lib/firebase";
-import { collection, writeBatch, addDoc } from "firebase/firestore";
+import { collection, writeBatch, doc, getDocs, updateDoc } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { Loader2, UploadCloud } from "lucide-react";
 import initialData from "@/data/students_attendance.json";
+import * as XLSX from 'xlsx';
 
 interface DataManagementProps {
   isDbInitialized: boolean;
@@ -28,9 +29,9 @@ interface DataManagementProps {
 export default function DataManagement({ isDbInitialized }: DataManagementProps) {
   const { toast } = useToast();
   const [isInitializing, setIsInitializing] = useState(false);
-  const [isUploadingCsv, setIsUploadingCsv] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [isUploadingPhotos, setIsUploadingPhotos] = useState(false);
-  const [csvFile, setCsvFile] = useState<File | null>(null);
+  const [dataFile, setDataFile] = useState<File | null>(null);
   const [photoFiles, setPhotoFiles] = useState<FileList | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -75,58 +76,82 @@ export default function DataManagement({ isDbInitialized }: DataManagementProps)
     }
   };
   
-  const parseCSV = (fileContent: string): any[] => {
-    const [headerLine, ...lines] = fileContent.trim().split('\n');
-    const headers = headerLine.split(',').map(h => h.trim());
-    return lines.map(line => {
-      const values = line.split(',');
-      return headers.reduce((obj: any, header, index) => {
-        obj[header] = values[index] ? values[index].trim() : '';
-        return obj;
-      }, {});
+  const parseFile = (file: File): Promise<any[]> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const fileContent = event.target?.result;
+          if (!fileContent) {
+            reject(new Error("File content is empty."));
+            return;
+          }
+
+          if (file.name.endsWith('.csv')) {
+            const text = new TextDecoder("utf-8").decode(fileContent as ArrayBuffer);
+            const [headerLine, ...lines] = text.trim().split('\n');
+            const headers = headerLine.split(',').map(h => h.trim());
+            const students = lines.map(line => {
+              const values = line.split(',');
+              return headers.reduce((obj: any, header, index) => {
+                obj[header] = values[index] ? values[index].trim() : '';
+                return obj;
+              }, {});
+            });
+            resolve(students);
+          } else if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
+            const workbook = XLSX.read(fileContent, { type: 'array' });
+            const sheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[sheetName];
+            const students = XLSX.utils.sheet_to_json(worksheet);
+            resolve(students);
+          } else {
+            reject(new Error("Unsupported file format. Please use CSV or Excel."));
+          }
+        } catch (error) {
+          reject(error);
+        }
+      };
+      reader.onerror = (error) => reject(error);
+      reader.readAsArrayBuffer(file);
     });
   }
 
-  const handleCsvUpload = async () => {
-    if (!csvFile) {
-      toast({ variant: "destructive", description: "Please select a CSV file." });
+  const handleDataUpload = async () => {
+    if (!dataFile) {
+      toast({ variant: "destructive", description: "Please select a file." });
       return;
     }
-    setIsUploadingCsv(true);
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      try {
-        const csvContent = event.target?.result as string;
-        const students = parseCSV(csvContent);
+    setIsUploading(true);
+    try {
+        const students = await parseFile(dataFile);
         
         if (!students[0]?.Roll || !students[0]?.FullRoll || !students[0]?.StudentName || !students[0]?.Section) {
-            throw new Error("Invalid CSV format. Required headers: Roll, FullRoll, StudentName, Section");
+            throw new Error("Invalid file format. Required columns: Roll, FullRoll, StudentName, Section");
         }
 
         const batch = writeBatch(db);
         const studentsRef = collection(db, "students");
-        students.forEach(studentData => {
+        students.forEach((studentData: any) => {
             const docRef = doc(studentsRef);
             batch.set(docRef, {
-                roll: studentData.Roll,
-                fullRoll: studentData.FullRoll,
-                name: studentData.StudentName,
-                section: studentData.Section,
+                roll: String(studentData.Roll),
+                fullRoll: String(studentData.FullRoll),
+                name: String(studentData.StudentName),
+                section: String(studentData.Section),
                 status: "A",
                 photoUrl: ""
             });
         });
         await batch.commit();
         toast({ title: "Success", description: `${students.length} students uploaded.` });
-        setCsvFile(null);
+        setDataFile(null);
         setOpen(false);
       } catch (error: any) {
-        toast({ variant: "destructive", title: "CSV Upload Failed", description: error.message });
+        toast({ variant: "destructive", title: "Upload Failed", description: error.message });
       } finally {
-        setIsUploadingCsv(false);
+        setIsUploading(false);
       }
-    };
-    reader.readAsText(csvFile);
   };
   
   const handlePhotoUpload = async () => {
@@ -188,7 +213,7 @@ export default function DataManagement({ isDbInitialized }: DataManagementProps)
         <Tabs defaultValue="init" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="init">Initialize</TabsTrigger>
-            <TabsTrigger value="csv">Upload CSV</TabsTrigger>
+            <TabsTrigger value="data">Upload Data</TabsTrigger>
             <TabsTrigger value="photos">Upload Photos</TabsTrigger>
           </TabsList>
           <TabsContent value="init">
@@ -202,16 +227,16 @@ export default function DataManagement({ isDbInitialized }: DataManagementProps)
                 </Button>
             </div>
           </TabsContent>
-          <TabsContent value="csv">
+          <TabsContent value="data">
             <div className="py-4 space-y-4">
-                <p className="text-sm text-muted-foreground">Upload a CSV with columns: Roll, FullRoll, StudentName, Section.</p>
+                <p className="text-sm text-muted-foreground">Upload a CSV or Excel file with columns: Roll, FullRoll, StudentName, Section.</p>
                 <div className="grid w-full max-w-sm items-center gap-1.5">
-                    <Label htmlFor="csv-file">CSV File</Label>
-                    <Input id="csv-file" type="file" accept=".csv" onChange={(e) => setCsvFile(e.target.files?.[0] || null)} />
+                    <Label htmlFor="data-file">Data File (CSV/Excel)</Label>
+                    <Input id="data-file" type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" onChange={(e) => setDataFile(e.target.files?.[0] || null)} />
                 </div>
-                 <Button onClick={handleCsvUpload} disabled={isUploadingCsv || !csvFile}>
-                    {isUploadingCsv && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Upload CSV
+                 <Button onClick={handleDataUpload} disabled={isUploading || !dataFile}>
+                    {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Upload Data
                 </Button>
             </div>
           </TabsContent>
