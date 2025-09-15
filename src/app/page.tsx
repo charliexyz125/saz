@@ -23,8 +23,8 @@ import { Loader2 } from "lucide-react";
 import Logo from "@/components/logo";
 
 export default function AuthPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("msheraz125125@gmail.com");
+  const [password, setPassword] = useState("Sheraz@321");
   const [isLogin, setIsLogin] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
