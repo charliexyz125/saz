@@ -1,21 +1,13 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import { onAuthStateChanged, User } from "firebase/auth";
 import {
   collection,
   onSnapshot,
   doc,
   updateDoc,
-  query,
-  where,
-  getDocs,
-  writeBatch,
-  addDoc,
 } from "firebase/firestore";
-import { auth, db, storage } from "@/lib/firebase";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { db } from "@/lib/firebase";
 import type { Student } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Check, X, User as UserIcon } from "lucide-react";
@@ -48,41 +40,26 @@ const SECTIONS = [
 ];
 
 export default function DashboardPage() {
-  const router = useRouter();
   const { toast } = useToast();
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
   const [students, setStudents] = useState<Student[]>([]);
   const [selectedSection, setSelectedSection] = useState<string>("all");
   const [isDbInitialized, setIsDbInitialized] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        setUser(user);
-      } else {
-        router.push("/");
+    const studentsCollection = collection(db, "students");
+    const unsubscribe = onSnapshot(studentsCollection, (snapshot) => {
+      const studentsData = snapshot.docs.map(
+        (doc) => ({ id: doc.id, ...doc.data() } as Student)
+      );
+      setStudents(studentsData);
+      if (studentsData.length > 0) {
+        setIsDbInitialized(true);
       }
       setLoading(false);
     });
     return () => unsubscribe();
-  }, [router]);
-
-  useEffect(() => {
-    if (user) {
-      const studentsCollection = collection(db, "students");
-      const unsubscribe = onSnapshot(studentsCollection, (snapshot) => {
-        const studentsData = snapshot.docs.map(
-          (doc) => ({ id: doc.id, ...doc.data() } as Student)
-        );
-        setStudents(studentsData);
-        if (studentsData.length > 0) {
-          setIsDbInitialized(true);
-        }
-      });
-      return () => unsubscribe();
-    }
-  }, [user]);
+  }, []);
 
   const handleStatusChange = async (studentId: string, status: "P" | "A") => {
     const studentDocRef = doc(db, "students", studentId);
@@ -111,8 +88,8 @@ export default function DashboardPage() {
     const total = filteredStudents.length;
     const present = filteredStudents.filter((s) => s.status === "P").length;
     const absent = total - present;
-    // In this logic, 'remaining' is 0 as we only have Present/Absent.
-    return { total, present, absent, remaining: 0 };
+    const unmarked = filteredStudents.filter(s => s.status !== 'P' && s.status !== 'A').length;
+    return { total, present, absent, remaining: unmarked };
   }, [filteredStudents]);
 
   if (loading) {
@@ -123,13 +100,9 @@ export default function DashboardPage() {
     );
   }
 
-  if (!user) {
-    return null; // Redirect is handled in useEffect
-  }
-
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      <Header user={user} />
+      <Header />
       <main className="flex-1 p-4 md:p-8">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-6">
           <Card>
@@ -217,12 +190,14 @@ export default function DashboardPage() {
                         <TableCell>{student.name}</TableCell>
                         <TableCell>{student.section}</TableCell>
                         <TableCell className="text-center">
-                          <span className={`px-2 py-1 text-xs font-semibold rounded-full ${
+                           <span className={`px-2 py-1 text-xs font-semibold rounded-full ${
                               student.status === "P"
                                 ? "bg-green-100 text-green-800"
-                                : "bg-red-100 text-red-800"
+                                : student.status === "A"
+                                ? "bg-red-100 text-red-800"
+                                : "bg-gray-100 text-gray-800"
                             }`}>
-                            {student.status === "P" ? "Present" : "Absent"}
+                            {student.status === "P" ? "Present" : student.status === "A" ? "Absent" : "Unmarked"}
                           </span>
                         </TableCell>
                         <TableCell className="text-center space-x-2">
