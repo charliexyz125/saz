@@ -33,10 +33,7 @@ import Header from "@/components/dashboard/header";
 import DataManagement from "@/components/dashboard/data-management";
 
 const SECTIONS = [
-  "DC-01", "DC-02", "DC-03", "DC-04",
-  "DG-01", "DG-02", "DG-03", "DG-04", "DG-24",
-  "DN-01", "DQ-01", "DU-01", "DW-04",
-  "DY-01", "DY-02", "DY-04", "DY-24", "SDY-01"
+  "DC-01", "DC-02", "DC-03"
 ];
 
 export default function DashboardPage() {
