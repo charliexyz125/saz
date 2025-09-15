@@ -4,12 +4,12 @@ import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "stattendance.firebaseapp.com",
-  projectId: "stattendance",
-  storageBucket: "stattendance.appspot.com",
-  messagingSenderId: "1015523991288",
-  appId: "1:1015523991288:web:1239824675983457929432"
+  apiKey: "API_KEY",
+  authDomain: "PROJECT_ID.firebaseapp.com",
+  projectId: "PROJECT_ID",
+  storageBucket: "PROJECT_ID.appspot.com",
+  messagingSenderId: "SENDER_ID",
+  appId: "APP_ID"
 };
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
