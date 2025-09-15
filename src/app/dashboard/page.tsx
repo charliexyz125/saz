@@ -10,14 +10,7 @@ import {
 import { db } from "@/lib/firebase";
 import type { Student } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Check, X, User as UserIcon, Search } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Loader2, Check, X, User as UserIcon, Search, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -32,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Header from "@/components/dashboard/header";
 import DataManagement from "@/components/dashboard/data-management";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const SECTIONS = [
   "DC-01",
@@ -57,7 +51,7 @@ const SECTIONS = [
 export default function DashboardPage() {
   const { toast } = useToast();
   const [students, setStudents] = useState<Student[]>([]);
-  const [selectedSection, setSelectedSection] = useState<string>("all");
+  const [selectedSections, setSelectedSections] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isDbInitialized, setIsDbInitialized] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -95,11 +89,19 @@ export default function DashboardPage() {
     }
   };
 
+  const handleSectionSelect = (section: string) => {
+    setSelectedSections(prev => 
+        prev.includes(section) 
+        ? prev.filter(s => s !== section)
+        : [...prev, section]
+    );
+  };
+
   const filteredStudents = useMemo(() => {
     let filtered = students;
 
-    if (selectedSection !== "all") {
-      filtered = filtered.filter((s) => s.section === selectedSection);
+    if (selectedSections.length > 0) {
+      filtered = filtered.filter((s) => selectedSections.includes(s.section));
     }
 
     if (searchQuery) {
@@ -110,7 +112,7 @@ export default function DashboardPage() {
     }
 
     return filtered;
-  }, [students, selectedSection, searchQuery]);
+  }, [students, selectedSections, searchQuery]);
 
   const stats = useMemo(() => {
     const total = filteredStudents.length;
@@ -184,19 +186,26 @@ export default function DashboardPage() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
                 </div>
-                <Select value={selectedSection} onValueChange={setSelectedSection}>
-                  <SelectTrigger className="w-full md:w-[180px]">
-                    <SelectValue placeholder="Select Section" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Sections</SelectItem>
-                    {SECTIONS.map((sec) => (
-                      <SelectItem key={sec} value={sec}>
-                        {sec}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline" className="w-full md:w-[180px] justify-between">
+                            <span>{selectedSections.length > 0 ? `${selectedSections.length} selected` : "Select Sections"}</span>
+                            <ChevronDown className="h-4 w-4 opacity-50" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-[180px]">
+                        {SECTIONS.map((sec) => (
+                            <DropdownMenuCheckboxItem
+                                key={sec}
+                                checked={selectedSections.includes(sec)}
+                                onSelect={(e) => e.preventDefault()}
+                                onClick={() => handleSectionSelect(sec)}
+                            >
+                                {sec}
+                            </DropdownMenuCheckboxItem>
+                        ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
                 <DataManagement isDbInitialized={isDbInitialized} />
              </div>
           </CardHeader>
