@@ -1,0 +1,14 @@
+{
+  "students": [
+    { "Roll": "11101", "FullRoll": "FSDFSCMM2411101", "StudentName": "Aima Maqsood", "Section": "DC-01", "status": "A", "photoUrl": "https://picsum.photos/seed/101/200/200" },
+    { "Roll": "11106", "FullRoll": "FSDFSCMM2411106", "StudentName": "Somaiya Faisal", "Section": "DC-01", "status": "A", "photoUrl": "https://picsum.photos/seed/102/200/200" },
+    { "Roll": "11107", "FullRoll": "FSDFSCMM2411107", "StudentName": "Jasia Tayyab", "Section": "DC-01", "status": "A", "photoUrl": "https://picsum.photos/seed/103/200/200" },
+    { "Roll": "21101", "FullRoll": "FSDFSCMM2421101", "StudentName": "Ali Ahmed", "Section": "DG-01", "status": "A", "photoUrl": "https://picsum.photos/seed/104/200/200" },
+    { "Roll": "21102", "FullRoll": "FSDFSCMM2421102", "StudentName": "Fatima Khan", "Section": "DG-01", "status": "A", "photoUrl": "https://picsum.photos/seed/105/200/200" },
+    { "Roll": "31101", "FullRoll": "FSDFSCMM2431101", "StudentName": "Omar Sharif", "Section": "DY-01", "status": "A", "photoUrl": "https://picsum.photos/seed/106/200/200" },
+    { "Roll": "31102", "FullRoll": "FSDFSCMM2431102", "StudentName": "Zara Iqbal", "Section": "DY-01", "status": "A", "photoUrl": "https://picsum.photos/seed/107/200/200" },
+    { "Roll": "41101", "FullRoll": "FSDFSCMM2441101", "StudentName": "Bilal Hasan", "Section": "SDY-01", "status": "A", "photoUrl": "https://picsum.photos/seed/108/200/200" },
+    { "Roll": "11108", "FullRoll": "FSDFSCMM2411108", "StudentName": "Sana Mir", "Section": "DC-02", "status": "A", "photoUrl": "https://picsum.photos/seed/109/200/200" },
+    { "Roll": "21103", "FullRoll": "FSDFSCMM2421103", "StudentName": "Haris Sohail", "Section": "DG-02", "status": "A", "photoUrl": "https://picsum.photos/seed/110/200/200" }
+  ]
+}

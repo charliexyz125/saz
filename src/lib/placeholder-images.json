@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "student-1",
+      "description": "Placeholder for Aima Maqsood",
+      "imageUrl": "https://picsum.photos/seed/101/200/200",
+      "imageHint": "student portrait"
+    },
+    {
+      "id": "student-2",
+      "description": "Placeholder for Somaiya Faisal",
+      "imageUrl": "https://picsum.photos/seed/102/200/200",
+      "imageHint": "student portrait"
+    },
+    {
+      "id": "student-3",
+      "description": "Placeholder for Jasia Tayyab",
+      "imageUrl": "https://picsum.photos/seed/103/200/200",
+      "imageHint": "student portrait"
+    },
+    {
+      "id": "student-4",
+      "description": "Placeholder for Ali Ahmed",
+      "imageUrl": "https://picsum.photos/seed/104/200/200",
+      "imageHint": "student portrait"
+    },
+    {
+      "id": "student-5",
+      "description": "Placeholder for Fatima Khan",
+      "imageUrl": "https://picsum.photos/seed/105/200/200",
+      "imageHint": "student portrait"
+    },
+    {
+      "id": "student-6",
+      "description": "Placeholder for Omar Sharif",
+      "imageUrl": "https://picsum.photos/seed/106/200/200",
+      "imageHint": "student portrait"
+    },
+    {
+      "id": "student-7",
+      "description": "Placeholder for Zara Iqbal",
+      "imageUrl": "https://picsum.photos/seed/107/200/200",
+      "imageHint": "student portrait"
+    },
+    {
+      "id": "student-8",
+      "description": "Placeholder for Bilal Hasan",
+      "imageUrl": "https://picsum.photos/seed/108/200/200",
+      "imageHint": "student portrait"
+    },
+    {
+      "id": "student-9",
+      "description": "Placeholder for Sana Mir",
+      "imageUrl": "https://picsum.photos/seed/109/200/200",
+      "imageHint": "student portrait"
+    },
+    {
+      "id": "student-10",
+      "description": "Placeholder for Haris Sohail",
+      "imageUrl": "https://picsum.photos/seed/110/200/200",
+      "imageHint": "student portrait"
+    }
+  ]
 }
