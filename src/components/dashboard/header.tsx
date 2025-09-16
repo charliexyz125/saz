@@ -9,10 +9,10 @@ const Header = () => {
         <div className="flex items-center gap-4">
           <Logo className="h-10 w-10" />
           <div>
-            <h1 className="text-2xl font-bold tracking-tight font-headline">
-              SAZ
+            <h1 className="text-xl font-bold tracking-tight font-headline text-primary">
+              SAZ-STUDENTS ATTENDANCE ZONE
             </h1>
-            <h3 className="text-sm text-muted-foreground">
+            <h3 className="text-sm text-foreground">
               PUNJAB COLLEGE DAEWOO ROAD CAMPUS
             </h3>
           </div>
