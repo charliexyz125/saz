@@ -7,3 +7,10 @@ export interface Student {
   status: "P" | "A";
   photoUrl: string;
 }
+
+export interface AttendanceRecord {
+  id: string;
+  date: string;
+  present: number;
+  absent: number;
+}
