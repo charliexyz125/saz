@@ -8,9 +8,14 @@ const Header = () => {
       <div className="container flex h-16 items-center px-4 md:px-8">
         <div className="flex items-center gap-4">
           <Logo className="h-10 w-10" />
-          <h1 className="text-xl font-bold tracking-tight font-headline">
-            SAZ - Student Attendance Zone
-          </h1>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight font-headline">
+              SAZ
+            </h1>
+            <h3 className="text-sm text-muted-foreground">
+              PUNJAB COLLEGE DAEWOO ROAD CAMPUS
+            </h3>
+          </div>
         </div>
       </div>
     </header>
